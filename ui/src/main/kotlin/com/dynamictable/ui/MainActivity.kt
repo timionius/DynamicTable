@@ -9,6 +9,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.dynamictable.ui.theme.DynamicTableTheme
 
 class MainActivity : ComponentActivity() {
@@ -20,11 +25,39 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    ConfigScreen(
-                        onBuildTable = { /* Navigation will be added in next task */ }
-                    )
+                    DynamicTableApp()
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun DynamicTableApp() {
+    val navController = rememberNavController()
+    
+    NavHost(
+        navController = navController,
+        startDestination = "config"
+    ) {
+        composable("config") {
+            ConfigScreen(
+                onBuildTable = { rows, columns ->
+                    navController.navigate("table/$rows/$columns")
+                }
+            )
+        }
+        
+        composable(
+            route = "table/{rows}/{columns}",
+            arguments = listOf(
+                navArgument("rows") { type = NavType.StringType },
+                navArgument("columns") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val rows = backStackEntry.arguments?.getString("rows") ?: ""
+            val columns = backStackEntry.arguments?.getString("columns") ?: ""
+            TableScreen(rows = rows, columns = columns)
         }
     }
 }
@@ -34,7 +67,7 @@ class MainActivity : ComponentActivity() {
 fun DefaultPreview() {
     DynamicTableTheme {
         ConfigScreen(
-            onBuildTable = {}
+            onBuildTable = { _, _ -> }
         )
     }
 }

@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun ConfigScreen(
-    onBuildTable: () -> Unit,
+    onBuildTable: (rows: String, columns: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var rows by rememberSaveable { mutableStateOf("") }
@@ -53,7 +53,7 @@ fun ConfigScreen(
         )
 
         Button(
-            onClick = onBuildTable,
+            onClick = { onBuildTable(rows, columns) },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 24.dp)
