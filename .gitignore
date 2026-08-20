@@ -1,0 +1,56 @@
+########################################
+# AI-SDLC tooling — must NEVER be committed
+########################################
+# Python venv used to run aider
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+
+# aider runtime artifacts (chat logs, input history, cache, local model settings)
+.aider*
+!.aider.conf.yml.example
+.aider.chat.history.md
+.aider.input.history
+.aider.tags.cache*/
+.aider.llm.history
+
+# secrets — API keys must live only in .env, which is never committed
+.env
+.env.*
+!.env.example
+
+# generic editor/OS junk that sometimes rides along with tooling
+.DS_Store
+Thumbs.db
+
+########################################
+# Android / Gradle
+########################################
+*.iml
+.gradle/
+/local.properties
+.idea/
+.idea/caches
+.idea/libraries
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# per-module build dirs (app, ui, domain, data)
+**/build/
+
+# Keystores (never commit signing material)
+*.jks
+*.keystore
+
+# Log/tmp
+*.log
