@@ -7,25 +7,38 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun ConfigScreen(
-    onBuildTable: (rows: String, columns: String) -> Unit,
-    modifier: Modifier = Modifier
+    onBuildTable: (rows: Int, columns: Int) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: ConfigScreenViewModel = viewModel()
 ) {
-    var rows by rememberSaveable { mutableStateOf("") }
-    var columns by rememberSaveable { mutableStateOf("") }
+    val uiState by viewModel.uiState.collectAsState()
+    val navigationEvent by viewModel.navigationEvent.collectAsState()
+
+    LaunchedEffect(navigationEvent) {
+        navigationEvent?.let { event ->
+            when (event) {
+                is ConfigNavigationEvent.NavigateToTable -> {
+                    onBuildTable(event.rows, event.columns)
+                    viewModel.onNavigationEventConsumed()
+                }
+            }
+        }
+    }
 
     Column(
         modifier = modifier
@@ -35,25 +48,33 @@ fun ConfigScreen(
         verticalArrangement = Arrangement.Center
     ) {
         OutlinedTextField(
-            value = rows,
-            onValueChange = { rows = it },
+            value = uiState.rows,
+            onValueChange = viewModel::onRowsChanged,
             label = { Text("Rows") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            isError = uiState.rowsError != null,
+            supportingText = uiState.rowsError?.let {
+                { Text(it, color = MaterialTheme.colorScheme.error) }
+            },
             modifier = Modifier.fillMaxWidth()
         )
 
         OutlinedTextField(
-            value = columns,
-            onValueChange = { columns = it },
+            value = uiState.columns,
+            onValueChange = viewModel::onColumnsChanged,
             label = { Text("Columns") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            isError = uiState.columnsError != null,
+            supportingText = uiState.columnsError?.let {
+                { Text(it, color = MaterialTheme.colorScheme.error) }
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 16.dp)
         )
 
         Button(
-            onClick = { onBuildTable(rows, columns) },
+            onClick = viewModel::onBuildTableClicked,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 24.dp)

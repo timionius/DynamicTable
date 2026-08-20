@@ -51,12 +51,12 @@ fun DynamicTableApp() {
         composable(
             route = "table/{rows}/{columns}",
             arguments = listOf(
-                navArgument("rows") { type = NavType.StringType },
-                navArgument("columns") { type = NavType.StringType }
+                navArgument("rows") { type = NavType.IntType },
+                navArgument("columns") { type = NavType.IntType }
             )
         ) { backStackEntry ->
-            val rows = backStackEntry.arguments?.getString("rows") ?: ""
-            val columns = backStackEntry.arguments?.getString("columns") ?: ""
+            val rows = backStackEntry.arguments?.getInt("rows")?.toString() ?: ""
+            val columns = backStackEntry.arguments?.getInt("columns")?.toString() ?: ""
             TableScreen(rows = rows, columns = columns)
         }
     }
