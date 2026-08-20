@@ -54,3 +54,13 @@ local.properties
 
 # Log/tmp
 *.log
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
