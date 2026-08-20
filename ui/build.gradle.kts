@@ -63,7 +63,6 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     
     testImplementation(libs.junit)
-    testImplementation(libs.androidx.core.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     
     debugImplementation(libs.androidx.compose.ui.tooling)
