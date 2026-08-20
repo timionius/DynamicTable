@@ -1,6 +1,7 @@
 [versions]
 activityCompose = "1.8.2"
 agp = "9.3.1"
+androidx-navigation = "2.8.5"
 composeBom = "2024.02.00"
 coreKtx = "1.12.0"
 kotlin = "2.2.10"
@@ -17,6 +18,7 @@ androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "androidx-navigation" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
