@@ -29,9 +29,6 @@ class TableScreenViewModel(
     private val _uiState = MutableStateFlow(TableUiState())
     val uiState: StateFlow<TableUiState> = _uiState.asStateFlow()
 
-    // Deprecated: kept for backward compatibility with tests
-    val cellStates: StateFlow<Map<CellId, CellState>> = MutableStateFlow(emptyMap())
-
     init {
         generateInitialCellStates()
     }
