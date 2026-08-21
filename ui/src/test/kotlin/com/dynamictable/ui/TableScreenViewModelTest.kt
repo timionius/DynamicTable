@@ -31,7 +31,6 @@ class TableScreenViewModelTest {
             valuesToReturn = (1..6000).map { "Value$it" }
         )
         useCase = GenerateRandomTextsUseCase(fakeRepository)
-        viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
     }
 
     @After
@@ -40,12 +39,14 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `initial state is loading`() = runTest {
+    fun `initial state is loading`() = runTest(testDispatcher) {
+        viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
         assertTrue(viewModel.uiState.value.isLoading)
     }
 
     @Test
-    fun `after loading completes state has one cell at 0,0 not highlighted`() = runTest {
+    fun `after loading completes state has one cell at 0,0 not highlighted`() = runTest(testDispatcher) {
+        viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
         advanceUntilIdle()
         
         val cellId = CellId(0, 0)
@@ -57,7 +58,8 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `1x1 table creates single cell at 0,0`() = runTest {
+    fun `1x1 table creates single cell at 0,0`() = runTest(testDispatcher) {
+        viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
         val viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
         advanceUntilIdle()
         
@@ -66,7 +68,7 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `6x1000 table creates 6000 cells`() = runTest {
+    fun `6x1000 table creates 6000 cells`() = runTest(testDispatcher) {
         val viewModel = TableScreenViewModel(rows = 6, columns = 1000, generateRandomTexts = useCase)
         advanceUntilIdle()
         
@@ -74,7 +76,7 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `row-major mapping for 3x4 table`() = runTest {
+    fun `row-major mapping for 3x4 table`() = runTest(testDispatcher) {
         val viewModel = TableScreenViewModel(rows = 3, columns = 4, generateRandomTexts = useCase)
         advanceUntilIdle()
         
@@ -90,7 +92,7 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `row-major mapping for 6x1000 table boundary cells`() = runTest {
+    fun `row-major mapping for 6x1000 table boundary cells`() = runTest(testDispatcher) {
         val viewModel = TableScreenViewModel(rows = 6, columns = 1000, generateRandomTexts = useCase)
         advanceUntilIdle()
         
@@ -108,7 +110,7 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `toggling one cell among hundreds does not affect others`() = runTest {
+    fun `toggling one cell among hundreds does not affect others`() = runTest(testDispatcher) {
         val viewModel = TableScreenViewModel(rows = 10, columns = 10, generateRandomTexts = useCase)
         advanceUntilIdle()
         
@@ -135,7 +137,7 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `editing one cell among hundreds does not affect others`() = runTest {
+    fun `editing one cell among hundreds does not affect others`() = runTest(testDispatcher) {
         val viewModel = TableScreenViewModel(rows = 10, columns = 10, generateRandomTexts = useCase)
         advanceUntilIdle()
         
@@ -161,7 +163,7 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `all cells initially not highlighted`() = runTest {
+    fun `all cells initially not highlighted`() = runTest(testDispatcher) {
         val viewModel = TableScreenViewModel(rows = 5, columns = 5, generateRandomTexts = useCase)
         advanceUntilIdle()
         
@@ -171,7 +173,7 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `all cells have non-empty values`() = runTest {
+    fun `all cells have non-empty values`() = runTest(testDispatcher) {
         val viewModel = TableScreenViewModel(rows = 10, columns = 10, generateRandomTexts = useCase)
         advanceUntilIdle()
         
@@ -181,7 +183,8 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `clicking cell toggles highlighted state`() = runTest {
+    fun `clicking cell toggles highlighted state`() = runTest(testDispatcher) {
+        viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
         advanceUntilIdle()
         
         val cellId = CellId(0, 0)
@@ -199,7 +202,8 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `clicking one cell does not affect other cells`() = runTest {
+    fun `clicking one cell does not affect other cells`() = runTest(testDispatcher) {
+        viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
         advanceUntilIdle()
         
         val cellId1 = CellId(0, 0)
@@ -230,7 +234,8 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `clicking non-existent cell does nothing`() = runTest {
+    fun `clicking non-existent cell does nothing`() = runTest(testDispatcher) {
+        viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
         advanceUntilIdle()
         
         val nonExistentId = CellId(99, 99)
@@ -243,7 +248,8 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `multiple cells can be highlighted independently`() = runTest {
+    fun `multiple cells can be highlighted independently`() = runTest(testDispatcher) {
+        viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
         advanceUntilIdle()
         
         val cellId1 = CellId(0, 0)
@@ -275,7 +281,8 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `cell value remains unchanged when toggling highlight`() = runTest {
+    fun `cell value remains unchanged when toggling highlight`() = runTest(testDispatcher) {
+        viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
         advanceUntilIdle()
         
         val cellId = CellId(0, 0)
@@ -289,7 +296,8 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `editing cell updates only target cell value`() = runTest {
+    fun `editing cell updates only target cell value`() = runTest(testDispatcher) {
+        viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
         advanceUntilIdle()
         
         val cellId1 = CellId(0, 0)
@@ -309,7 +317,8 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `editing cell does not affect highlight state`() = runTest {
+    fun `editing cell does not affect highlight state`() = runTest(testDispatcher) {
+        viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
         advanceUntilIdle()
         
         val cellId = CellId(0, 0)
@@ -327,7 +336,8 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `editing non-existent cell does nothing`() = runTest {
+    fun `editing non-existent cell does nothing`() = runTest(testDispatcher) {
+        viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
         advanceUntilIdle()
         
         val nonExistentId = CellId(99, 99)
@@ -340,7 +350,8 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `editing cell with empty string is allowed`() = runTest {
+    fun `editing cell with empty string is allowed`() = runTest(testDispatcher) {
+        viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
         advanceUntilIdle()
         
         val cellId = CellId(0, 0)
@@ -351,7 +362,8 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `editing one cell does not affect other cells highlight state`() = runTest {
+    fun `editing one cell does not affect other cells highlight state`() = runTest(testDispatcher) {
+        viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
         advanceUntilIdle()
         
         val cellId1 = CellId(0, 0)
@@ -371,7 +383,8 @@ class TableScreenViewModelTest {
     }
 
     @Test
-    fun `multiple edits to same cell update value correctly`() = runTest {
+    fun `multiple edits to same cell update value correctly`() = runTest(testDispatcher) {
+        viewModel = TableScreenViewModel(rows = 1, columns = 1, generateRandomTexts = useCase)
         advanceUntilIdle()
         
         val cellId = CellId(0, 0)
