@@ -66,9 +66,9 @@ Each commit can be reviewed independently to understand the incremental evolutio
 
 ## Key Design Decisions
 
-### SavedStateHandle in ConfigScreenViewModel
+### SavedStateHandle
 
-The config screen uses `SavedStateHandle` to persist the rows and columns input values. **This is technically more than the feature strictly requires** — a simpler in-memory ViewModel property would survive configuration changes (screen rotation) on its own, since ViewModels are retained across configuration changes by default.
+The screens use `SavedStateHandle` to persist viewModel values. **This is technically more than the feature strictly requires** — a simpler in-memory ViewModel property would survive configuration changes (screen rotation) on its own, since ViewModels are retained across configuration changes by default.
 
 SavedStateHandle was deliberately kept to **exercise and demonstrate process-death state restoration**, not because the config screen needs it to function correctly. This is a conscious learning/demonstration choice to show proper Android state management patterns, not an oversight.
 
@@ -147,7 +147,3 @@ On phone-sized devices, the app will display a "This app requires a tablet" mess
 - **StateFlow**: Reactive UI state updates
 - **JUnit 4**: Unit testing framework
 - **Coroutines Test**: Testing coroutines with StandardTestDispatcher
-
-## License
-
-This is a demonstration project for educational purposes.
