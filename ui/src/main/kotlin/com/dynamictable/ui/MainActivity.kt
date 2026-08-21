@@ -3,12 +3,19 @@ package com.dynamictable.ui
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,6 +24,7 @@ import androidx.navigation.navArgument
 import com.dynamictable.data.RandomTableRepository
 import com.dynamictable.domain.GenerateRandomTextsUseCase
 import com.dynamictable.ui.theme.DynamicTableTheme
+import kotlin.math.min
 
 class MainActivity : ComponentActivity() {
     
@@ -26,16 +34,44 @@ class MainActivity : ComponentActivity() {
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        // Compute smallest width in dp at runtime
+        val configuration = resources.configuration
+        val smallestWidthDp = min(
+            configuration.screenWidthDp,
+            configuration.screenHeightDp
+        )
+        
         setContent {
             DynamicTableTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    DynamicTableApp(generateRandomTextsUseCase)
+                    if (smallestWidthDp < 600) {
+                        TabletRequiredMessage()
+                    } else {
+                        DynamicTableApp(generateRandomTextsUseCase)
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+fun TabletRequiredMessage() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(32.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "This app requires a tablet",
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
