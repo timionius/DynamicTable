@@ -25,17 +25,21 @@ fun TableScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Table screen: not implemented yet",
-            style = MaterialTheme.typography.headlineMedium
+            text = "Screen in development",
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(bottom = 16.dp)
         )
+        
+        TableCell(value = "Sample")
+        
         Text(
             text = "Rows: $rows",
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 16.dp)
         )
         Text(
             text = "Columns: $columns",
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 8.dp)
         )
     }
