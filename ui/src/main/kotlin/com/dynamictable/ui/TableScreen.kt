@@ -22,8 +22,6 @@ fun TableScreen(
     viewModel: TableScreenViewModel = viewModel()
 ) {
     val cellStates by viewModel.cellStates.collectAsState()
-    val cellId = CellId(0, 0)
-    val cellState = cellStates[cellId]
 
     Column(
         modifier = modifier
@@ -38,11 +36,11 @@ fun TableScreen(
             modifier = Modifier.padding(bottom = 16.dp)
         )
         
-        if (cellState != null) {
+        cellStates.forEach { (id, state) ->
             TableCell(
-                cellId = cellId,
-                value = cellState.value,
-                highlighted = cellState.highlighted,
+                cellId = id,
+                value = state.value,
+                highlighted = state.highlighted,
                 onClick = viewModel::onCellClick
             )
         }
