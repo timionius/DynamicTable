@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -35,7 +36,8 @@ class TableScreenViewModelTest {
         val cellId = CellId(0, 0)
         val cellState = viewModel.getCellState(cellId)
 
-        assertEquals("Sample", cellState?.value)
+        // Value is now random, so just check it exists and is not empty
+        assertTrue(cellState?.value?.isNotEmpty() ?: false)
         assertFalse(cellState?.highlighted ?: true)
     }
 
@@ -60,6 +62,9 @@ class TableScreenViewModelTest {
         val cellId1 = CellId(0, 0)
         val cellId2 = CellId(1, 1)
         
+        // Store original value of first cell
+        val originalValue1 = viewModel.getCellState(cellId1)?.value
+        
         // Manually add a second cell to the map
         viewModel.setCellStates(
             viewModel.cellStates.value + (cellId2 to CellState(value = "Other", highlighted = false))
@@ -77,7 +82,7 @@ class TableScreenViewModelTest {
         assertFalse(viewModel.getCellState(cellId2)?.highlighted ?: true)
         
         // Values should remain unchanged
-        assertEquals("Sample", viewModel.getCellState(cellId1)?.value)
+        assertEquals(originalValue1, viewModel.getCellState(cellId1)?.value)
         assertEquals("Other", viewModel.getCellState(cellId2)?.value)
     }
 
@@ -98,6 +103,9 @@ class TableScreenViewModelTest {
         val cellId2 = CellId(1, 1)
         val cellId3 = CellId(2, 2)
         
+        // Store original values
+        val originalValue1 = viewModel.getCellState(cellId1)?.value
+        
         // Add more cells
         viewModel.setCellStates(
             viewModel.cellStates.value + mapOf(
@@ -114,6 +122,9 @@ class TableScreenViewModelTest {
         assertTrue(viewModel.getCellState(cellId1)?.highlighted ?: false)
         assertFalse(viewModel.getCellState(cellId2)?.highlighted ?: true)
         assertTrue(viewModel.getCellState(cellId3)?.highlighted ?: false)
+        
+        // Original values should be preserved
+        assertEquals(originalValue1, viewModel.getCellState(cellId1)?.value)
     }
 
     @Test
