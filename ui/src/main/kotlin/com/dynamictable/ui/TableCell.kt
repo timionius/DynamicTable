@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -25,12 +26,12 @@ fun TableCell(
         modifier = modifier
             .size(80.dp, 48.dp)
             .background(
-                if (highlighted) MaterialTheme.colorScheme.primaryContainer
-                else MaterialTheme.colorScheme.surface
+                if (highlighted) Color(0xFF1B5E20)
+                else Color.Black
             )
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outline
+                color = Color(0xFF444444)
             )
             .clickable { onClick(cellId) }
             .padding(8.dp),
@@ -38,7 +39,8 @@ fun TableCell(
     ) {
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.White
         )
     }
 }
