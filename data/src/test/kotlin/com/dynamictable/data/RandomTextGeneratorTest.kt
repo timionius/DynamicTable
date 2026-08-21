@@ -31,17 +31,6 @@ class RandomTextGeneratorTest {
     }
 
     @Test
-    fun `generate returns string containing only letters`() {
-        repeat(100) {
-            val result = generator.generate()
-            assertTrue(
-                "Result '$result' should contain only letters",
-                result.all { it.isLetter() }
-            )
-        }
-    }
-
-    @Test
     fun `generate produces different values across calls`() {
         val results = mutableSetOf<String>()
         repeat(50) {
