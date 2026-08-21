@@ -38,8 +38,6 @@ class TableScreenViewModel(
 
     private fun generateInitialCellStates() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
-            
             val count = rows * columns
             val values = generateRandomTexts.exec(count)
             
