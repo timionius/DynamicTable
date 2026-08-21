@@ -127,4 +127,90 @@ class TableScreenViewModelTest {
         viewModel.onCellClick(cellId)
         assertEquals(originalValue, viewModel.getCellState(cellId)?.value)
     }
+
+    @Test
+    fun `editing cell updates only target cell value`() = runTest {
+        val cellId1 = CellId(0, 0)
+        val cellId2 = CellId(1, 1)
+        
+        // Add a second cell
+        viewModel.setCellStates(
+            viewModel.cellStates.value + (cellId2 to CellState(value = "Other", highlighted = false))
+        )
+        
+        // Edit first cell
+        viewModel.onCellEdit(cellId1, "Edited")
+        
+        // First cell should have new value, second should be unchanged
+        assertEquals("Edited", viewModel.getCellState(cellId1)?.value)
+        assertEquals("Other", viewModel.getCellState(cellId2)?.value)
+    }
+
+    @Test
+    fun `editing cell does not affect highlight state`() = runTest {
+        val cellId = CellId(0, 0)
+        
+        // Highlight the cell
+        viewModel.onCellClick(cellId)
+        assertTrue(viewModel.getCellState(cellId)?.highlighted ?: false)
+        
+        // Edit the cell
+        viewModel.onCellEdit(cellId, "New Value")
+        
+        // Cell should still be highlighted
+        assertTrue(viewModel.getCellState(cellId)?.highlighted ?: false)
+        assertEquals("New Value", viewModel.getCellState(cellId)?.value)
+    }
+
+    @Test
+    fun `editing non-existent cell does nothing`() = runTest {
+        val nonExistentId = CellId(99, 99)
+        val originalStates = viewModel.cellStates.value
+        
+        viewModel.onCellEdit(nonExistentId, "New Value")
+        
+        // State map should be unchanged
+        assertEquals(originalStates, viewModel.cellStates.value)
+    }
+
+    @Test
+    fun `editing cell with empty string is allowed`() = runTest {
+        val cellId = CellId(0, 0)
+        
+        viewModel.onCellEdit(cellId, "")
+        
+        assertEquals("", viewModel.getCellState(cellId)?.value)
+    }
+
+    @Test
+    fun `editing one cell does not affect other cells highlight state`() = runTest {
+        val cellId1 = CellId(0, 0)
+        val cellId2 = CellId(1, 1)
+        
+        // Add a second cell and highlight it
+        viewModel.setCellStates(
+            viewModel.cellStates.value + (cellId2 to CellState(value = "Other", highlighted = true))
+        )
+        
+        // Edit first cell
+        viewModel.onCellEdit(cellId1, "Edited")
+        
+        // Second cell should still be highlighted
+        assertTrue(viewModel.getCellState(cellId2)?.highlighted ?: false)
+        assertFalse(viewModel.getCellState(cellId1)?.highlighted ?: true)
+    }
+
+    @Test
+    fun `multiple edits to same cell update value correctly`() = runTest {
+        val cellId = CellId(0, 0)
+        
+        viewModel.onCellEdit(cellId, "First Edit")
+        assertEquals("First Edit", viewModel.getCellState(cellId)?.value)
+        
+        viewModel.onCellEdit(cellId, "Second Edit")
+        assertEquals("Second Edit", viewModel.getCellState(cellId)?.value)
+        
+        viewModel.onCellEdit(cellId, "Third Edit")
+        assertEquals("Third Edit", viewModel.getCellState(cellId)?.value)
+    }
 }

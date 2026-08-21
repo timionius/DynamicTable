@@ -9,6 +9,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -22,6 +25,7 @@ fun TableScreen(
     viewModel: TableScreenViewModel = viewModel()
 ) {
     val cellStates by viewModel.cellStates.collectAsState()
+    var editingCellId by remember { mutableStateOf<CellId?>(null) }
 
     Column(
         modifier = modifier
@@ -41,7 +45,8 @@ fun TableScreen(
                 cellId = id,
                 value = state.value,
                 highlighted = state.highlighted,
-                onClick = viewModel::onCellClick
+                onClick = viewModel::onCellClick,
+                onDoubleClick = { editingCellId = it }
             )
         }
         
@@ -55,5 +60,20 @@ fun TableScreen(
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 8.dp)
         )
+    }
+
+    editingCellId?.let { cellId ->
+        val cellState = cellStates[cellId]
+        if (cellState != null) {
+            EditCellDialog(
+                cellId = cellId,
+                initialValue = cellState.value,
+                onConfirm = { id, newValue ->
+                    viewModel.onCellEdit(id, newValue)
+                    editingCellId = null
+                },
+                onDismiss = { editingCellId = null }
+            )
+        }
     }
 }

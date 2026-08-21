@@ -26,6 +26,13 @@ class TableScreenViewModel : ViewModel() {
         ))
     }
 
+    fun onCellEdit(id: CellId, newValue: String) {
+        val currentState = _cellStates.value[id] ?: return
+        _cellStates.value = _cellStates.value + (id to currentState.copy(
+            value = newValue
+        ))
+    }
+
     fun getCellState(id: CellId): CellState? {
         return _cellStates.value[id]
     }
