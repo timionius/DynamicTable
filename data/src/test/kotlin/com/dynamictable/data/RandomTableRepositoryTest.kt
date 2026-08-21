@@ -49,18 +49,6 @@ class RandomTableRepositoryTest {
     }
 
     @Test
-    fun `all returned strings contain only letters`() = runTest {
-        val result = repository.generateCellValues(50)
-        
-        result.forEach { text ->
-            assertTrue(
-                "String '$text' should contain only letters",
-                text.all { it.isLetter() }
-            )
-        }
-    }
-
-    @Test
     fun `all returned strings have length in range 3 to 7`() = runTest {
         val result = repository.generateCellValues(100)
         

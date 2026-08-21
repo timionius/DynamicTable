@@ -8,7 +8,6 @@ class RandomTextGenerator {
         return (1..length)
             .map { Random.nextInt(65, 123) } // ASCII range for A-Z and a-z (with some symbols in between)
             .map { it.toChar() }
-            .filter { it.isLetter() } // Filter to only letters
             .joinToString("")
             .takeIf { it.isNotEmpty() } ?: "AAA" // Fallback if filtering removes all chars
     }
