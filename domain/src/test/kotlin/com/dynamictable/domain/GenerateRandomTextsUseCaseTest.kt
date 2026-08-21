@@ -1,92 +1,68 @@
 package com.dynamictable.domain
 
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
 class GenerateRandomTextsUseCaseTest {
 
+    private lateinit var fakeRepository: FakeTableRepository
     private lateinit var useCase: GenerateRandomTextsUseCase
 
     @Before
     fun setup() {
-        useCase = GenerateRandomTextsUseCase()
+        fakeRepository = FakeTableRepository(
+            valuesToReturn = (1..6000).map { "Value$it" }
+        )
+        useCase = GenerateRandomTextsUseCase(fakeRepository)
     }
 
     @Test
-    fun `exec returns exactly count strings`() {
-        val counts = listOf(1, 5, 10, 100, 1000, 6000)
+    fun `exec returns exactly count strings from repository`() = runTest {
+        val result = useCase.exec(5)
         
-        counts.forEach { count ->
-            val result = useCase.exec(count)
-            assertEquals("Should return exactly $count strings", count, result.size)
-        }
+        assertEquals(5, result.size)
+        assertEquals(listOf("Value1", "Value2", "Value3", "Value4", "Value5"), result)
     }
 
     @Test
-    fun `exec with count 1 returns single non-empty string`() {
+    fun `exec calls repository with correct count`() = runTest {
+        useCase.exec(42)
+        
+        assertEquals(42, fakeRepository.lastRequestedCount)
+        assertEquals(1, fakeRepository.callCount)
+    }
+
+    @Test
+    fun `exec with count 1 returns single string`() = runTest {
         val result = useCase.exec(1)
         
         assertEquals(1, result.size)
-        assertTrue("Result should not be empty", result[0].isNotEmpty())
+        assertEquals("Value1", result[0])
     }
 
     @Test
-    fun `exec with count 6000 returns 6000 non-empty strings`() {
+    fun `exec with count 6000 returns 6000 strings`() = runTest {
         val result = useCase.exec(6000)
         
         assertEquals(6000, result.size)
-        assertTrue("All strings should be non-empty", result.all { it.isNotEmpty() })
     }
 
     @Test
-    fun `all returned strings are non-empty`() {
-        val result = useCase.exec(100)
-        
-        assertTrue("All strings should be non-empty", result.all { it.isNotEmpty() })
-    }
-
-    @Test
-    fun `all returned strings contain only letters`() {
-        val result = useCase.exec(50)
-        
-        result.forEach { text ->
-            assertTrue(
-                "String '$text' should contain only letters",
-                text.all { it.isLetter() }
-            )
-        }
-    }
-
-    @Test
-    fun `all returned strings have length in range 3 to 7`() {
-        val result = useCase.exec(100)
-        
-        result.forEach { text ->
-            assertTrue(
-                "String '$text' length ${text.length} should be between 3 and 7",
-                text.length in 3..7
-            )
-        }
-    }
-
-    @Test
-    fun `exec with zero count returns empty list`() {
+    fun `exec with zero count returns empty list`() = runTest {
         val result = useCase.exec(0)
         
         assertEquals(0, result.size)
     }
 
     @Test
-    fun `returned strings show variety`() {
-        val result = useCase.exec(100)
-        val uniqueStrings = result.toSet()
+    fun `multiple calls to exec call repository multiple times`() = runTest {
+        useCase.exec(10)
+        useCase.exec(20)
+        useCase.exec(30)
         
-        // With 100 random strings, we should get significant variety
-        assertTrue(
-            "Should have at least 50 unique strings in 100 calls, got ${uniqueStrings.size}",
-            uniqueStrings.size >= 50
-        )
+        assertEquals(3, fakeRepository.callCount)
+        assertEquals(30, fakeRepository.lastRequestedCount)
     }
 }

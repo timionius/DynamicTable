@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "DynamicTable"
 include(":ui")
 include(":domain")
+include(":data")

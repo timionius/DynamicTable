@@ -14,9 +14,16 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.dynamictable.data.RandomTableRepository
+import com.dynamictable.domain.GenerateRandomTextsUseCase
 import com.dynamictable.ui.theme.DynamicTableTheme
 
 class MainActivity : ComponentActivity() {
+    
+    // Composition root: wire up dependencies
+    private val tableRepository = RandomTableRepository()
+    private val generateRandomTextsUseCase = GenerateRandomTextsUseCase(tableRepository)
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -25,7 +32,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    DynamicTableApp()
+                    DynamicTableApp(generateRandomTextsUseCase)
                 }
             }
         }
@@ -33,7 +40,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun DynamicTableApp() {
+fun DynamicTableApp(generateRandomTextsUseCase: GenerateRandomTextsUseCase) {
     val navController = rememberNavController()
     
     NavHost(
@@ -57,7 +64,17 @@ fun DynamicTableApp() {
         ) { backStackEntry ->
             val rows = backStackEntry.arguments?.getInt("rows")?.toString() ?: ""
             val columns = backStackEntry.arguments?.getInt("columns")?.toString() ?: ""
-            TableScreen(rows = rows, columns = columns)
+            TableScreen(
+                rows = rows,
+                columns = columns,
+                viewModelFactory = {
+                    TableScreenViewModel(
+                        rows = rows.toIntOrNull() ?: 1,
+                        columns = columns.toIntOrNull() ?: 1,
+                        generateRandomTexts = generateRandomTextsUseCase
+                    )
+                }
+            )
         }
     }
 }
