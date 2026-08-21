@@ -1,18 +1,17 @@
 package com.dynamictable.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -22,44 +21,41 @@ fun TableScreen(
     rows: String,
     columns: String,
     modifier: Modifier = Modifier,
-    viewModel: TableScreenViewModel = viewModel()
+    viewModel: TableScreenViewModel = viewModel {
+        TableScreenViewModel(
+            rows = rows.toIntOrNull() ?: 1,
+            columns = columns.toIntOrNull() ?: 1
+        )
+    }
 ) {
     val cellStates by viewModel.cellStates.collectAsState()
     var editingCellId by remember { mutableStateOf<CellId?>(null) }
+    val columnsInt = columns.toIntOrNull() ?: 1
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .padding(16.dp)
     ) {
-        Text(
-            text = "Screen in development",
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
-        
-        cellStates.forEach { (id, state) ->
-            TableCell(
-                cellId = id,
-                value = state.value,
-                highlighted = state.highlighted,
-                onClick = viewModel::onCellClick,
-                onDoubleClick = { editingCellId = it }
-            )
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columnsInt),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            items(
+                items = cellStates.entries.sortedWith(
+                    compareBy({ it.key.row }, { it.key.column })
+                ),
+                key = { it.key.hashCode() }
+            ) { (id, state) ->
+                TableCell(
+                    cellId = id,
+                    value = state.value,
+                    highlighted = state.highlighted,
+                    onClick = viewModel::onCellClick,
+                    onDoubleClick = { editingCellId = it }
+                )
+            }
         }
-        
-        Text(
-            text = "Rows: $rows",
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(top = 16.dp)
-        )
-        Text(
-            text = "Columns: $columns",
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(top = 8.dp)
-        )
     }
 
     editingCellId?.let { cellId ->

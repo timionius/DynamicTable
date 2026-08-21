@@ -23,7 +23,7 @@ class TableScreenViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = TableScreenViewModel()
+        viewModel = TableScreenViewModel(rows = 1, columns = 1)
     }
 
     @After
@@ -39,6 +39,122 @@ class TableScreenViewModelTest {
         // Value is now random, so just check it exists and is not empty
         assertTrue(cellState?.value?.isNotEmpty() ?: false)
         assertFalse(cellState?.highlighted ?: true)
+    }
+
+    @Test
+    fun `1x1 table creates single cell at 0,0`() = runTest {
+        val viewModel = TableScreenViewModel(rows = 1, columns = 1)
+        
+        assertEquals(1, viewModel.cellStates.value.size)
+        assertTrue(viewModel.getCellState(CellId(0, 0)) != null)
+    }
+
+    @Test
+    fun `6x1000 table creates 6000 cells`() = runTest {
+        val viewModel = TableScreenViewModel(rows = 6, columns = 1000)
+        
+        assertEquals(6000, viewModel.cellStates.value.size)
+    }
+
+    @Test
+    fun `row-major mapping for 3x4 table`() = runTest {
+        val viewModel = TableScreenViewModel(rows = 3, columns = 4)
+        
+        // Check that all expected cells exist
+        assertEquals(12, viewModel.cellStates.value.size)
+        
+        // Verify row-major order: index 0 -> (0,0), index 1 -> (0,1), index 4 -> (1,0), etc.
+        assertTrue(viewModel.getCellState(CellId(0, 0)) != null) // index 0
+        assertTrue(viewModel.getCellState(CellId(0, 1)) != null) // index 1
+        assertTrue(viewModel.getCellState(CellId(0, 3)) != null) // index 3
+        assertTrue(viewModel.getCellState(CellId(1, 0)) != null) // index 4
+        assertTrue(viewModel.getCellState(CellId(2, 3)) != null) // index 11
+    }
+
+    @Test
+    fun `row-major mapping for 6x1000 table boundary cells`() = runTest {
+        val viewModel = TableScreenViewModel(rows = 6, columns = 1000)
+        
+        // First cell: index 0 -> row 0, col 0
+        assertTrue(viewModel.getCellState(CellId(0, 0)) != null)
+        
+        // Last cell of first row: index 999 -> row 0, col 999
+        assertTrue(viewModel.getCellState(CellId(0, 999)) != null)
+        
+        // First cell of second row: index 1000 -> row 1, col 0
+        assertTrue(viewModel.getCellState(CellId(1, 0)) != null)
+        
+        // Last cell: index 5999 -> row 5, col 999
+        assertTrue(viewModel.getCellState(CellId(5, 999)) != null)
+    }
+
+    @Test
+    fun `toggling one cell among hundreds does not affect others`() = runTest {
+        val viewModel = TableScreenViewModel(rows = 10, columns = 10)
+        
+        val targetCell = CellId(5, 5)
+        val otherCell1 = CellId(0, 0)
+        val otherCell2 = CellId(9, 9)
+        
+        // Store original states
+        val originalTarget = viewModel.getCellState(targetCell)
+        val originalOther1 = viewModel.getCellState(otherCell1)
+        val originalOther2 = viewModel.getCellState(otherCell2)
+        
+        // Toggle target cell
+        viewModel.onCellClick(targetCell)
+        
+        // Target should be highlighted
+        assertTrue(viewModel.getCellState(targetCell)?.highlighted ?: false)
+        
+        // Others should remain unchanged
+        assertEquals(originalOther1?.highlighted, viewModel.getCellState(otherCell1)?.highlighted)
+        assertEquals(originalOther2?.highlighted, viewModel.getCellState(otherCell2)?.highlighted)
+        assertEquals(originalOther1?.value, viewModel.getCellState(otherCell1)?.value)
+        assertEquals(originalOther2?.value, viewModel.getCellState(otherCell2)?.value)
+    }
+
+    @Test
+    fun `editing one cell among hundreds does not affect others`() = runTest {
+        val viewModel = TableScreenViewModel(rows = 10, columns = 10)
+        
+        val targetCell = CellId(3, 7)
+        val otherCell1 = CellId(0, 0)
+        val otherCell2 = CellId(9, 9)
+        
+        // Store original states
+        val originalOther1 = viewModel.getCellState(otherCell1)
+        val originalOther2 = viewModel.getCellState(otherCell2)
+        
+        // Edit target cell
+        viewModel.onCellEdit(targetCell, "Edited")
+        
+        // Target should have new value
+        assertEquals("Edited", viewModel.getCellState(targetCell)?.value)
+        
+        // Others should remain unchanged
+        assertEquals(originalOther1?.value, viewModel.getCellState(otherCell1)?.value)
+        assertEquals(originalOther2?.value, viewModel.getCellState(otherCell2)?.value)
+        assertEquals(originalOther1?.highlighted, viewModel.getCellState(otherCell1)?.highlighted)
+        assertEquals(originalOther2?.highlighted, viewModel.getCellState(otherCell2)?.highlighted)
+    }
+
+    @Test
+    fun `all cells initially not highlighted`() = runTest {
+        val viewModel = TableScreenViewModel(rows = 5, columns = 5)
+        
+        viewModel.cellStates.value.values.forEach { state ->
+            assertFalse("All cells should start not highlighted", state.highlighted)
+        }
+    }
+
+    @Test
+    fun `all cells have non-empty values`() = runTest {
+        val viewModel = TableScreenViewModel(rows = 10, columns = 10)
+        
+        viewModel.cellStates.value.values.forEach { state ->
+            assertTrue("All cells should have non-empty values", state.value.isNotEmpty())
+        }
     }
 
     @Test
