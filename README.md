@@ -139,8 +139,8 @@ On phone-sized devices, the app will display a "This app requires a tablet" mess
 
 ## Technology Stack
 
-- **Kotlin**: 1.9.20
-- **Jetpack Compose**: Material3 with Compose BOM 2024.02.00
+- **Kotlin**: 2.2.+
+- **Jetpack Compose**: Material3 with Compose BOM 2024.10.+
 - **Compose Navigation**: Type-safe navigation with arguments
 - **Coroutines**: Async table generation with structured concurrency
 - **ViewModel**: State management with SavedStateHandle
